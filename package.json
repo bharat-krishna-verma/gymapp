@@ -1,0 +1,18 @@
+{
+  "name": "gymcoach",
+  "private": true,
+  "version": "0.1.0",
+  "description": "On-device gym form coach. Rules first, exercise configs as data.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @gymcoach/web",
+    "test": "npm run test -w @gymcoach/form-engine",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

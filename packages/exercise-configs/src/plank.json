@@ -1,0 +1,58 @@
+{
+  "id": "plank",
+  "name": "Plank",
+  "version": 1,
+  "mode": "hold",
+  "equipment": "Bodyweight",
+  "blurb": "Side-on. A straight line, then hold it.",
+  "viewsAllowed": ["side"],
+  "requiredLandmarks": ["ear", "shoulder", "hip", "ankle"],
+  "minVisibility": 0.55,
+  "visibilityGraceFrames": 6,
+  "minPhaseMs": 100,
+  "hardPhases": [],
+  "messages": {
+    "noPerson": "Set up in a plank where I can see you",
+    "lowVisibility": "I need your head, hips, and feet in frame",
+    "badView": "Move the camera to your side"
+  },
+  "setup": {
+    "camera": "Phone on the floor, side-on.",
+    "steps": [
+      "Elbows or hands under your shoulders.",
+      "Side view, full body visible.",
+      "Hold a straight line. Stop if you feel pain."
+    ]
+  },
+  "features": {
+    "hip_sag": { "op": "lineOffset", "joint": "hip", "from": "shoulder", "to": "ankle", "by": "body" }
+  },
+  "phases": [],
+  "hold": { "goodWhen": "hip_sag < 0.08 and hip_sag > -0.1" },
+  "rules": [
+    {
+      "id": "sag",
+      "when": "true",
+      "check": "hip_sag > 0.12",
+      "severity": "red",
+      "cue": "hips_up",
+      "persist": { "frames": 8 },
+      "joints": ["hip"]
+    },
+    {
+      "id": "pike",
+      "when": "true",
+      "check": "hip_sag < -0.16",
+      "severity": "yellow",
+      "cue": "hips_down",
+      "persist": { "frames": 8 },
+      "joints": ["hip"]
+    }
+  ],
+  "cues": {
+    "hips_up": { "text": "Lift your hips. Straight line", "cooldownMs": 8000 },
+    "hips_down": { "text": "Bring your hips down a little", "cooldownMs": 8000 },
+    "reset_set": { "text": "Stop and reset a straight line", "cooldownMs": 20000 }
+  },
+  "safetyStop": { "redHoldMs": 2000, "cue": "reset_set" }
+}

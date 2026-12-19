@@ -1,0 +1,12 @@
+{
+  "name": "@gymcoach/exercise-configs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@gymcoach/form-engine": "file:../form-engine"
+  }
+}

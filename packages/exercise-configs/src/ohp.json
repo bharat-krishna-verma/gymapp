@@ -1,0 +1,72 @@
+{
+  "id": "ohp",
+  "name": "Overhead Press",
+  "version": 1,
+  "mode": "reps",
+  "equipment": "Dumbbells or barbell",
+  "blurb": "Side-on. Ribs stay down as the arms lock out.",
+  "viewsAllowed": ["side", "front45"],
+  "requiredLandmarks": ["ear", "shoulder", "elbow", "wrist", "hip"],
+  "minVisibility": 0.55,
+  "visibilityGraceFrames": 6,
+  "minPhaseMs": 100,
+  "hardPhases": ["lockout"],
+  "messages": {
+    "noPerson": "Step into frame with the weight",
+    "lowVisibility": "I need your hands and hips in frame",
+    "badView": "Turn sideways so I can see the press"
+  },
+  "setup": {
+    "camera": "Phone at chest height, side-on, head to hips in frame.",
+    "steps": [
+      "Stand sideways.",
+      "Start with the weight at your shoulders.",
+      "Press up without leaning back."
+    ]
+  },
+  "features": {
+    "elbow_angle": { "op": "angle", "joints": ["shoulder", "elbow", "wrist"] },
+    "trunk_lean": { "op": "angleToVertical", "from": "hip", "to": "shoulder" }
+  },
+  "phases": [
+    { "id": "rack", "enter": "elbow_angle < 110" },
+    { "id": "pressing", "enter": "velocity(elbow_angle) > 10 and elbow_angle < 160" },
+    { "id": "lockout", "enter": "elbow_angle > 155" },
+    { "id": "lowering", "enter": "velocity(elbow_angle) < -10 and elbow_angle > 100" }
+  ],
+  "rep": {
+    "startsAt": "pressing",
+    "completesAt": "rack",
+    "requiresPhase": "lockout",
+    "minDurationMs": 650
+  },
+  "rules": [
+    {
+      "id": "lean",
+      "when": "true",
+      "check": "trunk_lean > 30",
+      "severity": "red",
+      "cue": "ribs_down",
+      "persist": { "frames": 8 },
+      "joints": ["shoulder", "hip"]
+    },
+    {
+      "id": "lockout",
+      "when": "true",
+      "check": "rep_max(elbow_angle) < 150",
+      "signal": "phase == lockout and elbow_angle < 155",
+      "severity": "yellow",
+      "cue": "lock_out",
+      "persist": { "reps": 2 },
+      "joints": ["elbow"]
+    }
+  ],
+  "cues": {
+    "ribs_down": { "text": "Ribs down. Don't lean back", "cooldownMs": 8000 },
+    "lock_out": { "text": "Finish with straight arms", "cooldownMs": 12000 },
+    "nice_lockout": { "text": "Nice lockout", "cooldownMs": 10000 },
+    "reset_set": { "text": "Stop the set and reset your stance", "cooldownMs": 20000 }
+  },
+  "praise": { "cue": "nice_lockout", "everyGoodReps": 3 },
+  "safetyStop": { "consecutiveRedReps": 3, "cue": "reset_set" }
+}

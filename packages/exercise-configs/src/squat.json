@@ -1,0 +1,87 @@
+{
+  "id": "squat",
+  "name": "Squat",
+  "version": 1,
+  "mode": "reps",
+  "equipment": "Bodyweight or barbell",
+  "blurb": "Side-on. Hips, knees, and feet stay in frame.",
+  "viewsAllowed": ["side", "front45"],
+  "requiredLandmarks": ["hip", "knee", "ankle", "shoulder", "ear"],
+  "minVisibility": 0.55,
+  "visibilityGraceFrames": 6,
+  "minPhaseMs": 100,
+  "hardPhases": ["bottom"],
+  "messages": {
+    "noPerson": "Step into frame",
+    "lowVisibility": "Step back so I can see your whole body",
+    "badView": "Turn sideways so I can see your depth"
+  },
+  "setup": {
+    "camera": "Phone at hip height, about two meters away.",
+    "steps": [
+      "Stand sideways to the camera.",
+      "Keep your head, hips, and feet in frame.",
+      "A slight 45 degree angle is fine. Straight-on is not."
+    ]
+  },
+  "features": {
+    "knee_angle": { "op": "angle", "joints": ["hip", "knee", "ankle"] },
+    "hip_angle": { "op": "angle", "joints": ["shoulder", "hip", "knee"] },
+    "trunk_lean": { "op": "angleToVertical", "from": "hip", "to": "shoulder" },
+    "knee_over_toe": { "op": "normalizedDx", "a": "knee", "b": "ankle", "by": "shank" },
+    "knee_valgus": { "op": "kneeValgus" }
+  },
+  "phases": [
+    { "id": "standing", "enter": "knee_angle > 156" },
+    { "id": "descending", "enter": "knee_angle < 148 and velocity(knee_angle) < -10" },
+    { "id": "bottom", "enter": "knee_angle < 128 and abs(velocity(knee_angle)) < 30" },
+    { "id": "ascending", "enter": "velocity(knee_angle) > 10 and knee_angle < 164" }
+  ],
+  "rep": {
+    "startsAt": "descending",
+    "completesAt": "standing",
+    "requiresPhase": "bottom",
+    "minDurationMs": 650
+  },
+  "rules": [
+    {
+      "id": "depth",
+      "when": "true",
+      "check": "rep_min(knee_angle) > 108",
+      "signal": "phase == bottom and knee_angle > 112",
+      "severity": "yellow",
+      "cue": "go_deeper",
+      "persist": { "reps": 2 },
+      "joints": ["knee"]
+    },
+    {
+      "id": "valgus",
+      "when": "phase in [descending, bottom, ascending]",
+      "check": "knee_valgus > 0.12",
+      "severity": "red",
+      "cue": "knees_out",
+      "persist": { "frames": 6 },
+      "joints": ["knee"],
+      "views": ["front", "front45"]
+    },
+    {
+      "id": "forward_lean",
+      "when": "true",
+      "check": "rep_max(trunk_lean) > 58",
+      "signal": "trunk_lean > 58",
+      "severity": "yellow",
+      "cue": "chest_up",
+      "persist": { "reps": 2 },
+      "joints": ["shoulder", "hip"]
+    }
+  ],
+  "cues": {
+    "go_deeper": { "text": "Try to go a little deeper", "cooldownMs": 15000 },
+    "knees_out": { "text": "Push your knees out", "cooldownMs": 8000 },
+    "chest_up": { "text": "Chest up", "cooldownMs": 8000 },
+    "nice_depth": { "text": "Nice depth", "cooldownMs": 10000 },
+    "reset_set": { "text": "Stop the set and reset your stance", "cooldownMs": 20000 }
+  },
+  "praise": { "cue": "nice_depth", "everyGoodReps": 3 },
+  "safetyStop": { "consecutiveRedReps": 3, "cue": "reset_set" }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "lunge",
+  "name": "Forward Lunge",
+  "version": 1,
+  "mode": "reps",
+  "equipment": "Bodyweight",
+  "blurb": "Side-on. Tall torso, front knee bends.",
+  "viewsAllowed": ["side", "front45"],
+  "requiredLandmarks": ["shoulder", "hip", "knee", "ankle", "ear"],
+  "minVisibility": 0.55,
+  "visibilityGraceFrames": 6,
+  "minPhaseMs": 100,
+  "hardPhases": ["bottom"],
+  "messages": {
+    "noPerson": "Step into frame",
+    "lowVisibility": "Step back so I can see both legs",
+    "badView": "Turn so I can see the lunge from the side"
+  },
+  "setup": {
+    "camera": "Phone at hip height, side-on.",
+    "steps": [
+      "Stand sideways.",
+      "Step forward, drop the back knee.",
+      "Keep the chest tall."
+    ]
+  },
+  "features": {
+    "front_knee_angle": { "op": "angle", "joints": ["hip", "knee", "ankle"], "side": "min" },
+    "trunk_lean": { "op": "angleToVertical", "from": "hip", "to": "shoulder" }
+  },
+  "phases": [
+    { "id": "standing", "enter": "front_knee_angle > 156" },
+    { "id": "descending", "enter": "front_knee_angle < 148 and velocity(front_knee_angle) < -10" },
+    { "id": "bottom", "enter": "front_knee_angle < 120 and abs(velocity(front_knee_angle)) < 30" },
+    { "id": "ascending", "enter": "velocity(front_knee_angle) > 10 and front_knee_angle < 164" }
+  ],
+  "rep": {
+    "startsAt": "descending",
+    "completesAt": "standing",
+    "requiresPhase": "bottom",
+    "minDurationMs": 650
+  },
+  "rules": [
+    {
+      "id": "torso",
+      "when": "true",
+      "check": "rep_max(trunk_lean) > 24",
+      "signal": "trunk_lean > 24",
+      "severity": "yellow",
+      "cue": "stay_tall",
+      "persist": { "reps": 2 },
+      "joints": ["shoulder", "hip"]
+    }
+  ],
+  "cues": {
+    "stay_tall": { "text": "Stay tall through the lunge", "cooldownMs": 12000 },
+    "nice_lunge": { "text": "Nice lunge", "cooldownMs": 10000 }
+  },
+  "praise": { "cue": "nice_lunge", "everyGoodReps": 3 }
+}

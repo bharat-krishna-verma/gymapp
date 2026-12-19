@@ -1,0 +1,61 @@
+{
+  "id": "hinge",
+  "name": "Hip Hinge",
+  "version": 1,
+  "mode": "reps",
+  "equipment": "Bodyweight or light bar",
+  "blurb": "Side-on. Hips go back, knees stay soft.",
+  "viewsAllowed": ["side"],
+  "requiredLandmarks": ["shoulder", "hip", "knee", "ankle", "ear"],
+  "minVisibility": 0.55,
+  "visibilityGraceFrames": 6,
+  "minPhaseMs": 100,
+  "hardPhases": ["bottom"],
+  "messages": {
+    "noPerson": "Step into a side view",
+    "lowVisibility": "Step back so I can see your whole body",
+    "badView": "Turn sideways so I can see the hinge"
+  },
+  "setup": {
+    "camera": "Phone at hip height, side-on, full body in frame.",
+    "steps": [
+      "Stand sideways.",
+      "Soft knees, not a squat.",
+      "Push the hips back until your torso leans."
+    ]
+  },
+  "features": {
+    "hip_angle": { "op": "angle", "joints": ["shoulder", "hip", "knee"] },
+    "knee_angle": { "op": "angle", "joints": ["hip", "knee", "ankle"] },
+    "trunk_lean": { "op": "angleToVertical", "from": "hip", "to": "shoulder" }
+  },
+  "phases": [
+    { "id": "standing", "enter": "hip_angle > 146" },
+    { "id": "descending", "enter": "hip_angle < 138 and velocity(hip_angle) < -10" },
+    { "id": "bottom", "enter": "hip_angle < 125 and abs(velocity(hip_angle)) < 30" },
+    { "id": "ascending", "enter": "velocity(hip_angle) > 10 and hip_angle < 152" }
+  ],
+  "rep": {
+    "startsAt": "descending",
+    "completesAt": "standing",
+    "requiresPhase": "bottom",
+    "minDurationMs": 650
+  },
+  "rules": [
+    {
+      "id": "squatty",
+      "when": "true",
+      "check": "rep_min(knee_angle) < 140",
+      "signal": "knee_angle < 140",
+      "severity": "yellow",
+      "cue": "hips_back",
+      "persist": { "reps": 2 },
+      "joints": ["knee", "hip"]
+    }
+  ],
+  "cues": {
+    "hips_back": { "text": "Push your hips back, not your knees", "cooldownMs": 12000 },
+    "nice_hinge": { "text": "Nice hinge", "cooldownMs": 10000 }
+  },
+  "praise": { "cue": "nice_hinge", "everyGoodReps": 3 }
+}
